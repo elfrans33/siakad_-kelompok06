@@ -1,0 +1,14 @@
+<?php
+function students(){return rows('SELECT nim,nama,prodi,angkatan FROM mahasiswa ORDER BY nim');}
+function courses(){return rows('SELECT kode_mk,nama_mk,sks FROM matakuliah ORDER BY kode_mk');}
+function studentKrs($nim,$semester){return rows('SELECT k.nim,k.kode_mk,k.semester,k.nilai_angka,m.nama_mk,m.sks FROM krs k JOIN matakuliah m ON m.kode_mk=k.kode_mk WHERE k.nim=? AND k.semester=? ORDER BY k.kode_mk',[$nim,$semester]);}
+function totalSks($nim,$semester){ // Soal 2e
+return (int)val('SELECT COALESCE(SUM(m.sks),0) AS total_sks FROM krs k INNER JOIN matakuliah m ON k.kode_mk=m.kode_mk WHERE k.nim=? AND k.semester=?',[$nim,$semester]);}
+function weighted($nim,$semester){ // Soal 2i: nilai NULL dan SKS-nya tidak ikut rata-rata
+return val('SELECT ROUND(1.0*SUM(k.nilai_angka*m.sks)/NULLIF(SUM(m.sks),0),2) AS rata_tertimbang FROM krs k INNER JOIN matakuliah m ON m.kode_mk=k.kode_mk WHERE k.nim=? AND k.semester=? AND k.nilai_angka IS NOT NULL',[$nim,$semester]);}
+function krsAction($action,$nim,$semester,$mk){global $db;validSemester($semester);if($nim===''||$mk==='')throw new DomainException('Pilih mahasiswa dan mata kuliah.');
+if($action==='add'){$db->beginTransaction();try{if(!one('SELECT nim FROM mahasiswa WHERE nim=? FOR UPDATE',[$nim]))throw new DomainException('Mahasiswa tidak ditemukan.');$course=one('SELECT sks FROM matakuliah WHERE kode_mk=? FOR UPDATE',[$mk]);if(!$course)throw new DomainException('Mata kuliah tidak ditemukan.');if(one('SELECT nim FROM krs WHERE nim=? AND kode_mk=? AND semester=?',[$nim,$mk,$semester]))throw new DomainException('Mata kuliah sudah diambil pada semester ini.');if(totalSks($nim,$semester)+(int)$course['sks']>BATAS_SKS)throw new DomainException('Total SKS melebihi batas '.BATAS_SKS.'.');q('INSERT INTO krs(nim,kode_mk,semester,nilai_angka) VALUES (?,?,?,NULL)',[$nim,$mk,$semester]);$db->commit();}catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}}
+elseif($action==='grade'){$n=postv('nilai_angka');if($n!==''&&(!is_numeric($n)||(float)$n<0||(float)$n>100))throw new DomainException('Nilai harus 0–100 atau kosong.');q('UPDATE krs SET nilai_angka=? WHERE nim=? AND kode_mk=? AND semester=?',[$n===''?null:round((float)$n,2),$nim,$mk,$semester]);}
+elseif($action==='delete')q('DELETE FROM krs WHERE nim=? AND kode_mk=? AND semester=?',[$nim,$mk,$semester]);else throw new DomainException('Aksi tidak dikenal.');}
+function transcript($nim){return rows('SELECT k.semester,k.kode_mk,m.nama_mk,m.sks,k.nilai_angka FROM krs k JOIN matakuliah m ON m.kode_mk=k.kode_mk WHERE k.nim=? ORDER BY k.semester,k.kode_mk',[$nim]);}
+function courseParticipants($semester,$mk){return rows('SELECT k.nim,s.nama,s.angkatan,k.nilai_angka FROM krs k JOIN mahasiswa s ON s.nim=k.nim WHERE k.semester=? AND k.kode_mk=? ORDER BY s.nama',[$semester,$mk]);}

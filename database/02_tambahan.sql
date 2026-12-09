@@ -1,0 +1,2 @@
+-- Tidak ada objek tambahan wajib untuk Kasus 2. Struktur inti tidak diubah.
+-- Aplikasi memakai query SQL eksplisit. Mode demo admin lokal tanpa login.
