@@ -1,5 +1,8 @@
 # Dokumentasi Pengujian SiAkad — Soal 2c–2j
 
+> **Riwayat pengujian sebelum perubahan data.** Angka di bawah adalah hasil pada kondisi sebelumnya, bukan snapshot akhir. Hasil SQL terbaru dan perubahan data dicatat di [PENGUJIAN.md](PENGUJIAN.md).
+
+
 **Mini Project Basis Data Lanjut | Kelompok 06**  
 **Tanggal pengujian:** 11 Desember 2026  
 **Lingkungan:** aplikasi PHP di localhost (`http://localhost/siakad/`), XAMPP dan MariaDB.

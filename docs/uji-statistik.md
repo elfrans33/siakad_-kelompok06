@@ -1,5 +1,8 @@
 # Validasi lanjutan statistik SiAkad
 
+> **Riwayat pengujian sebelum perubahan data.** Angka di bawah adalah hasil pada kondisi sebelumnya, bukan snapshot akhir. Hasil SQL terbaru dan perubahan data dicatat di [PENGUJIAN.md](PENGUJIAN.md).
+
+
 **Mini Project Basis Data Lanjut — Kelompok 06**  
 **Branch:** `fitur/statistik`  
 **Penanggung jawab modul:** Nilam (`nilamsekar`)  

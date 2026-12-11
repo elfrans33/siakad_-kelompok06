@@ -6,7 +6,7 @@
 **Pelaksanaan pengujian:** tangkapan layar hasil pengujian yang dikirim Elfrans; peninjauan oleh Wulan belum dikonfirmasi.  
 **Tanggal pengujian:** 11 Desember 2026  
 **Lingkungan:** SiAkad demo lokal (`localhost/siakad`), XAMPP, PHP dan MySQL/MariaDB.  
-**Status:** 14 tangkapan layar asli tersedia. Validasi SQL tambahan disiapkan, belum dieksekusi pada database aktif.
+**Status:** 14 tangkapan layar asli tersedia. Query 1–7 telah dibuktikan pada phpMyAdmin; query 8 dilaporkan berhasil oleh pengguna, tetapi screenshot hasilnya belum tersedia.
 
 ## 1. Tujuan
 
@@ -149,35 +149,41 @@ Contoh perhitungan berdasarkan data acuan Bella pada draf laporan proyek:
 | Pemrograman Web | 3 | 87 | 261 |
 | Total | 10 | | 861 |
 
-Rata-rata tertimbang = 861 / 10 = **86,10**. Angka tersebut sesuai dengan hasil UI pada bukti 01 dan 12. Rincian nilai Pemrograman Web 87 berasal dari data acuan, bukan baris yang terlihat pada screenshot ini; jalankan query rincian untuk memastikannya pada database aktif.
+Rata-rata tertimbang = 861 / 10 = **86,10**. Angka tersebut sesuai dengan hasil UI pada bukti 01 dan 12. Rincian nilai Pemrograman Web 87 telah dikonfirmasi oleh query 3 pada database aktif.
 
 Verifikasi tambahan dari bukti 13: Andi memiliki Basis Data (84 × 3) dan Jaringan Komputer (88 × 3), sehingga total SKS = 6 dan rata-rata = (252 + 264) / 6 = **86,00**, sesuai dengan UI.
 
 Nilai NULL dikecualikan dari pembilang dan penyebut rata-rata. Apabila tidak ada nilai terisi, hasil SQL adalah NULL dan UI menampilkan tanda “–”.
 
-## 5. Validasi SQL lanjutan
+## 5. Validasi SQL lanjutan (11 Desember 2026, 11:43–11:44)
 
-Berkas [`04_validasi_krs_nilai.sql`](../database/04_validasi_krs_nilai.sql) berisi delapan query SELECT yang tidak mengubah data. Nama tabel dan kolom mengikuti skema proyek SiAkad. Untuk menjalankannya:
+Berkas [`04_validasi_krs_nilai.sql`](../database/04_validasi_krs_nilai.sql) dijalankan sekaligus di phpMyAdmin pada `db_akademik`. Query SELECT tidak mengubah data.
 
-1. Buka phpMyAdmin dan pilih database yang digunakan SiAkad (default `db_akademik`).
-2. Jalankan query satu per satu pada tab SQL.
-3. Bandingkan hasil dengan tabel di bawah, lalu simpan tangkapan layar hasil SQL jika diperlukan.
+| Query | Hasil aktual | Status |
+|---|---|---|
+| 1 — 2e | Bella 10 SKS | Sesuai |
+| 2 — 2i | Bella 86,10 | Sesuai |
+| 3 — Rincian Bella | 3 MK, 10 SKS, total nilai × SKS 861 | Sesuai |
+| 4 — Rekap | Andi ganjil 6 SKS / 86,00; Bella ganjil 10 SKS / 86,10; keduanya genap 24 SKS / NULL | Sesuai |
+| 5 — Duplikasi | 0 baris | Sesuai |
+| 6 — SKS > 24 | 0 baris | Sesuai |
+| 7 — Nilai di luar 0–100 | 0 baris (status eksekusi terlihat) | Sesuai |
+| 8 — Transkrip | Pengguna menyatakan semua query berhasil; tabel hasil tidak terlihat pada screenshot | Belum terverifikasi dari bukti SQL |
 
-| Query | Hasil yang diharapkan | Status eksekusi SQL |
-| --- | --- | --- |
-| 1 — 2e | Bella 10 SKS | Belum dijalankan |
-| 2 — 2i | Bella 86,10 | Belum dijalankan |
-| 3 — Rincian Bella | 3 MK, 10 SKS | Belum dijalankan |
-| 4 — Rekap semester | Bella ganjil 10/86,10; Andi ganjil 6/86,00; genap keduanya 24 SKS dan rata-rata NULL jika data belum berubah | Belum dijalankan |
-| 5 — Duplikasi tersimpan | 0 baris | Belum dijalankan |
-| 6 — SKS melebihi batas | 0 baris | Belum dijalankan |
-| 7 — Nilai di luar rentang | 0 baris | Belum dijalankan |
-| 8 — Transkrip | Riwayat Bella lintas semester | Belum dijalankan |
+![SQL 01-2e-total-sks-bella](bukti-pengujian/sql-final-krs-nilai/01-2e-total-sks-bella.webp)
 
-Pemeriksaan data tersimpan tidak menggantikan pengujian penolakan input pada server. Screenshot 06–07 hanya membuktikan validasi browser. Hasil SQL dapat berubah jika data pengujian telah dikembalikan ke kondisi awal.
+![SQL 02-2i-rata-tertimbang-bella](bukti-pengujian/sql-final-krs-nilai/02-2i-rata-tertimbang-bella.webp)
+
+![SQL 03-rincian-bella](bukti-pengujian/sql-final-krs-nilai/03-rincian-bella.webp)
+
+![SQL 04-rekap-semester](bukti-pengujian/sql-final-krs-nilai/04-rekap-semester.webp)
+
+![SQL 05-duplikasi-batas-sks-nilai](bukti-pengujian/sql-final-krs-nilai/05-duplikasi-batas-sks-nilai.webp)
+
+Pemeriksaan data tersimpan tidak menggantikan pengujian penolakan input di server. Bukti 06–07 pada UI menunjukkan validasi browser.
 
 ## 6. Kesimpulan dan catatan
 
-Bukti antarmuka menunjukkan fungsi KRS, penyimpanan nilai, validasi duplikasi dan batas SKS, tampilan nilai kosong, profil, transkrip serta pratinjau cetak berjalan sesuai skenario yang terlihat. Hasil 2e dan 2i cocok dengan perhitungan acuan Bella serta perhitungan ulang Andi. Dokumentasi tidak menyatakan pengujian SQL atau server telah dilakukan tanpa bukti.
+Bukti antarmuka menunjukkan fungsi KRS, penyimpanan nilai, validasi duplikasi dan batas SKS, tampilan nilai kosong, profil, transkrip serta pratinjau cetak berjalan sesuai skenario yang terlihat. Hasil 2e dan 2i cocok dengan perhitungan acuan Bella serta perhitungan ulang Andi. Query 1–7 telah diverifikasi melalui bukti SQL; query 8 masih memerlukan screenshot hasil.
 
 Nilai Andi pada akhir pengujian adalah 84 dan KRS genap kedua mahasiswa mencapai 24 SKS. Kondisi ini berbeda dari sebagian hasil pengujian statistik sebelumnya. Jika perlu mengembalikan data demo, gunakan catatan kondisi awal atau cadangan database yang dibuat sebelum pengujian; jangan menebak nilai awal atau menghapus KRS tanpa verifikasi. Lakukan peninjauan bersama Wulan sebelum commit dan integrasi ke branch utama.
